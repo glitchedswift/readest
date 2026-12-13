@@ -51,6 +51,8 @@ export interface CloudSyncProviderFlags {
   s3?: { enabled: boolean; providerSelectedAt?: number };
   /** Optional: absent on payloads from pre-OneDrive windows (treated as unchanged). */
   onedrive?: { enabled: boolean; providerSelectedAt?: number };
+  /** Optional: absent on payloads from pre-Dropbox windows (treated as unchanged). */
+  dropbox?: { enabled: boolean; providerSelectedAt?: number };
   /** Optional: absent on payloads from pre-iCloud windows (treated as unchanged). */
   icloud?: { enabled: boolean; providerSelectedAt?: number };
   /**
@@ -124,6 +126,7 @@ export const mergeSyncedGlobalSettings = (
   merged.googleDrive = keepLocal(fromDisk.googleDrive, local.googleDrive, providerFields);
   merged.s3 = keepLocal(fromDisk.s3, local.s3, providerFields);
   merged.onedrive = keepLocal(fromDisk.onedrive, local.onedrive, providerFields);
+  merged.dropbox = keepLocal(fromDisk.dropbox, local.dropbox, providerFields);
   merged.icloud = keepLocal(fromDisk.icloud, local.icloud, providerFields);
   merged.readestCloud = local.readestCloud;
   merged.bookshelves = mergeBookshelfStates(local.bookshelves, fromDisk.bookshelves);
@@ -135,6 +138,9 @@ export const mergeSyncedGlobalSettings = (
     }
     if (payload.cloudSyncProviders.onedrive) {
       merged.onedrive = { ...merged.onedrive, ...payload.cloudSyncProviders.onedrive };
+    }
+    if (payload.cloudSyncProviders.dropbox) {
+      merged.dropbox = { ...merged.dropbox, ...payload.cloudSyncProviders.dropbox };
     }
     if (payload.cloudSyncProviders.icloud) {
       merged.icloud = { ...merged.icloud, ...payload.cloudSyncProviders.icloud };
@@ -190,6 +196,10 @@ export const broadcastGlobalSettings = async (
         onedrive: {
           enabled: !!settings.onedrive?.enabled,
           providerSelectedAt: settings.onedrive?.providerSelectedAt,
+        },
+        dropbox: {
+          enabled: !!settings.dropbox?.enabled,
+          providerSelectedAt: settings.dropbox?.providerSelectedAt,
         },
         icloud: {
           enabled: !!settings.icloud?.enabled,

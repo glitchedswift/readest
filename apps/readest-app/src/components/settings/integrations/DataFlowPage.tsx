@@ -13,6 +13,7 @@ import {
   RiCheckLine,
   RiCloudFill,
   RiCloudLine,
+  RiDropboxLine,
   RiDatabase2Line,
   RiFileList3Line,
   RiGoogleLine,
@@ -73,6 +74,7 @@ const ICONS: Record<ConnectorId, React.ElementType> = {
   gdrive: RiGoogleLine,
   s3: RiDatabase2Line,
   onedrive: RiMicrosoftLine,
+  dropbox: RiDropboxLine,
   icloud: RiAppleLine,
 };
 

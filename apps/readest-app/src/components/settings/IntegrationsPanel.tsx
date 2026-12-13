@@ -97,6 +97,7 @@ type SubPage =
   | 'gdrive'
   | 's3'
   | 'onedrive'
+  | 'dropbox'
   | 'icloud'
   | 'readest-cloud'
   | 'readwise'

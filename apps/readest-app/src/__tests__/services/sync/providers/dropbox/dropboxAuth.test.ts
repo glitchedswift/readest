@@ -24,7 +24,7 @@ describe('Dropbox OAuth', () => {
     };
     expect(await resolveDropboxAccountLabel('T', fetchFn)).toBe('a@b.c');
     expect(sent?.body).toBe('null');
-    expect((sent?.headers as Record<string, string>).Authorization).toBe('Bearer T');
+    expect((sent?.headers as Record<string, string>)['Authorization']).toBe('Bearer T');
   });
 
   test('account label is null on an API error', async () => {

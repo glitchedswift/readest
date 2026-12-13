@@ -77,7 +77,7 @@ describe('DropboxProvider', () => {
     const { calls, provider } = recorder([() => new Response('{}')]);
     await provider.writeText('/Readest/a.json', '{}');
     expect(calls[0]!.url).toBe('https://content.dropboxapi.com/2/files/upload');
-    expect(JSON.parse(header(calls[0]!, 'Dropbox-API-Arg'))).toEqual({
+    expect(JSON.parse(header(calls[0]!, 'Dropbox-API-Arg')!)).toEqual({
       path: '/Readest/a.json',
       mode: 'overwrite',
       mute: true,
