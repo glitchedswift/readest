@@ -57,6 +57,15 @@ jobs:
         with:
           key: macos-intel-ios-altstore-cargo
 
+      # The native code uses iOS 26 SDK APIs (e.g. UIView.cornerConfiguration),
+      # but the macOS 15 image defaults to Xcode 16.4. Pick the newest Xcode 26.
+      - name: select Xcode 26
+        run: |
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n 1)
+          if [ -z "$xcode" ]; then ls -d /Applications/Xcode*.app; echo "No Xcode 26 on this runner" >&2; exit 1; fi
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
+
       - name: build unsigned IPA
         run: pnpm tauri ios build --no-sign
 
