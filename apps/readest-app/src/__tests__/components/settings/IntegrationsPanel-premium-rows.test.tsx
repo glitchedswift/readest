@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * #7755: opening a Premium cloud-sync row while signed out went to /user,
@@ -41,9 +41,14 @@ vi.mock('@/app/opds/components/CatalogManager', () => ({ CatalogManager: () => n
 
 import IntegrationsPanel from '@/components/settings/IntegrationsPanel';
 
-const premiumRows = ['Google Drive', 'WebDAV', 'S3 Storage', 'OneDrive', 'iCloud'];
+const premiumRows = ['Google Drive', 'WebDAV', 'S3 Storage', 'OneDrive', 'Dropbox', 'iCloud'];
+
+beforeEach(() => {
+  vi.stubEnv('NEXT_PUBLIC_DROPBOX_CLIENT_ID', 'KEY');
+});
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   cleanup();
   push.mockClear();
   auth.user = null;
@@ -63,5 +68,11 @@ describe('IntegrationsPanel premium cloud-sync rows', () => {
     fireEvent.click(screen.getByRole('button', { name: title }));
     expect(push).toHaveBeenCalledTimes(1);
     expect(push.mock.calls[0]![0]).toMatch(/^\/user\?redirect=/);
+  });
+
+  it('hides Dropbox when the build has no Dropbox App key', () => {
+    vi.stubEnv('NEXT_PUBLIC_DROPBOX_CLIENT_ID', '');
+    render(<IntegrationsPanel />);
+    expect(screen.queryByRole('button', { name: 'Dropbox' })).toBeNull();
   });
 });

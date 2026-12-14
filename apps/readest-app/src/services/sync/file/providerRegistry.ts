@@ -18,10 +18,11 @@ import { createWebDAVProvider } from '@/services/sync/providers/webdav/WebDAVPro
 import { checkConnection as checkWebDAVConnection } from '@/services/sync/providers/webdav/client';
 import { buildGoogleDriveProvider } from '@/services/sync/providers/gdrive/buildGoogleDriveProvider';
 import { buildOneDriveProvider } from '@/services/sync/providers/onedrive/buildOneDriveProvider';
+import { buildDropboxProvider } from '@/services/sync/providers/dropbox/buildDropboxProvider';
 import { buildICloudProvider } from '@/services/sync/providers/icloud/buildICloudProvider';
 import { createS3Provider } from '@/services/sync/providers/s3/S3Provider';
 
-export type FileSyncBackendKind = 'webdav' | 'gdrive' | 's3' | 'onedrive' | 'icloud';
+export type FileSyncBackendKind = 'webdav' | 'gdrive' | 's3' | 'onedrive' | 'dropbox' | 'icloud';
 
 /** Minimal settings the registry reads to pick + build backends. */
 export interface FileSyncBackendsSettings {
@@ -29,6 +30,7 @@ export interface FileSyncBackendsSettings {
   googleDrive?: { enabled?: boolean };
   s3?: S3Settings;
   onedrive?: { enabled?: boolean };
+  dropbox?: { enabled?: boolean };
   icloud?: { enabled?: boolean };
 }
 
@@ -66,6 +68,7 @@ const providerCacheKey = (
     return `s3:${c?.enabled}:${c?.endpoint}:${c?.region}:${c?.bucket}:${c?.accessKeyId}:${c?.secretAccessKey}`;
   }
   if (kind === 'onedrive') return 'onedrive';
+  if (kind === 'dropbox') return 'dropbox';
   if (kind === 'icloud') return 'icloud';
   return 'gdrive';
 };
@@ -130,9 +133,11 @@ const getFileSyncProvider = async (
           : null
         : kind === 'onedrive'
           ? await buildOneDriveProvider()
-          : kind === 'icloud'
-            ? await buildICloudProvider()
-            : await buildGoogleDriveProvider();
+          : kind === 'dropbox'
+            ? await buildDropboxProvider()
+            : kind === 'icloud'
+              ? await buildICloudProvider()
+              : await buildGoogleDriveProvider();
   if (!provider) return null;
   const entry = { key, provider, logged: withTransferLog(provider, kind) };
   providerCache.set(kind, entry);

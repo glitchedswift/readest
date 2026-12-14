@@ -402,6 +402,14 @@ export interface OneDriveSettings {
 }
 
 /**
+ * Dropbox file-sync settings. Same shape as {@link OneDriveSettings}: data
+ * lives in the Dropbox App folder and the OAuth refresh token in the OS
+ * keychain, never here. `deviceId`/`lastSyncedAt`/`providerSelectedAt` are
+ * device-local.
+ */
+export type DropboxSettings = OneDriveSettings;
+
+/**
  * iCloud Drive file-sync settings. Available only in the iOS/macOS Tauri
  * apps: the backend is the app's ubiquity container, synced by the OS. No
  * credentials and no OAuth — the device's iCloud session is the account.
@@ -716,6 +724,7 @@ export interface SystemSettings {
   googleDrive: GoogleDriveSettings;
   s3: S3Settings;
   onedrive: OneDriveSettings;
+  dropbox: DropboxSettings;
   icloud: ICloudSettings;
 
   aiSettings: AISettings;

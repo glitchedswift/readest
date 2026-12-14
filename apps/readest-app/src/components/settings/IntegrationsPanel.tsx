@@ -19,6 +19,7 @@ import {
   RiDatabase2Line,
   RiGoogleLine,
   RiMicrosoftLine,
+  RiDropboxLine,
   RiAppleLine,
   RiHeadphoneLine,
   RiBookShelfLine,
@@ -46,6 +47,7 @@ import {
 } from '@/services/localsend/devicePrefs';
 import { getGoogleWebClientId } from '@/services/sync/providers/gdrive/buildGoogleDriveProvider';
 import { getMicrosoftClientId } from '@/services/sync/providers/onedrive/buildOneDriveProvider';
+import { isDropboxAvailable } from '@/services/sync/providers/dropbox/buildDropboxProvider';
 import { isICloudSupportedPlatform } from '@/services/sync/providers/icloud/buildICloudProvider';
 import { getICloudContainerStatus } from '@/utils/bridge';
 import { navigateToLogin, navigateToProfile } from '@/utils/nav';
@@ -65,6 +67,7 @@ import LocalSendForm from './integrations/LocalSendForm';
 import WebDAVForm from './integrations/WebDAVForm';
 import GoogleDriveForm from './integrations/GoogleDriveForm';
 import OneDriveForm from './integrations/OneDriveForm';
+import DropboxForm from './integrations/DropboxForm';
 import ICloudForm from './integrations/ICloudForm';
 import S3Form from './integrations/S3Form';
 import { persistCloudProviderEnabled } from './integrations/cloudSync';
@@ -97,6 +100,7 @@ type SubPage =
   | 'gdrive'
   | 's3'
   | 'onedrive'
+  | 'dropbox'
   | 'icloud'
   | 'readest-cloud'
   | 'readwise'
@@ -156,6 +160,8 @@ const IntegrationsPanel: React.FC = () => {
   const gdriveLastError = useFileSyncStore((s) => s.lastErrorByKind.gdrive);
   const s3LastError = useFileSyncStore((s) => s.lastErrorByKind.s3);
   const onedriveLastError = useFileSyncStore((s) => s.lastErrorByKind.onedrive);
+  const isDropboxSyncing = useFileSyncStore((s) => s.byKind.dropbox?.isSyncing ?? false);
+  const dropboxLastError = useFileSyncStore((s) => s.lastErrorByKind.dropbox);
   const isICloudSyncing = useFileSyncStore((s) => s.byKind.icloud?.isSyncing ?? false);
   const icloudLastError = useFileSyncStore((s) => s.lastErrorByKind.icloud);
   // "Configured" for iCloud = the container is reachable (an entitled build
@@ -226,6 +232,7 @@ const IntegrationsPanel: React.FC = () => {
       requestedSubPage === 'gdrive' ||
       requestedSubPage === 's3' ||
       requestedSubPage === 'onedrive' ||
+      requestedSubPage === 'dropbox' ||
       requestedSubPage === 'icloud' ||
       requestedSubPage === 'cloudsync';
     // Cloud-sync sub-pages are premium-gated. If the plan is still loading, wait
@@ -243,6 +250,7 @@ const IntegrationsPanel: React.FC = () => {
       requestedSubPage === 'gdrive' ||
       requestedSubPage === 's3' ||
       requestedSubPage === 'onedrive' ||
+      requestedSubPage === 'dropbox' ||
       requestedSubPage === 'icloud' ||
       requestedSubPage === 'readwise' ||
       requestedSubPage === 'hardcover' ||
@@ -412,6 +420,34 @@ const IntegrationsPanel: React.FC = () => {
               <li>
                 {_('{{provider}} keeps a full copy of your books, progress, and annotations.', {
                   provider: _('OneDrive'),
+                })}
+              </li>
+              <li>
+                {_(
+                  'App settings, reading statistics, and dictionaries still sync through your Readest account while signed in.',
+                )}
+              </li>
+            </Tips>
+          </div>
+        )}
+      </div>
+    );
+  if (subPage === 'dropbox')
+    return (
+      <div className='my-4 w-full'>
+        <SubPageHeader
+          parentLabel={_('Integrations')}
+          currentLabel={_('Dropbox')}
+          description={_('Sync your library, reading progress, and highlights with your Dropbox.')}
+          onBack={() => setSubPage(null)}
+        />
+        <DropboxForm />
+        {settings.dropbox?.enabled && (
+          <div className='mt-5'>
+            <Tips>
+              <li>
+                {_('{{provider}} keeps a full copy of your books, progress, and annotations.', {
+                  provider: _('Dropbox'),
                 })}
               </li>
               <li>
@@ -640,6 +676,16 @@ const IntegrationsPanel: React.FC = () => {
     lastError: onedriveLastError,
     syncBooks: settings.onedrive?.syncBooks ?? false,
     booksBackedUpElsewhere: booksBackedUpBy('onedrive'),
+  });
+  const dropboxConfigured = !!settings.dropbox?.accountLabel;
+  const dropboxStatus = getThirdPartyRowStatus(_, {
+    enabled: !!settings.dropbox?.enabled,
+    configured: dropboxConfigured,
+    syncing: isDropboxSyncing,
+    paused: cloudGate.paused,
+    lastError: dropboxLastError,
+    syncBooks: settings.dropbox?.syncBooks ?? false,
+    booksBackedUpElsewhere: booksBackedUpBy('dropbox'),
   });
   const icloudStatus = getThirdPartyRowStatus(_, {
     enabled: !!settings.icloud?.enabled,
@@ -881,6 +927,23 @@ const IntegrationsPanel: React.FC = () => {
                 onToggle={(next) => toggleCloudProvider('onedrive', next)}
                 onOpen={() => openPremiumProvider('onedrive')}
                 toggleLabel={_('Sync with OneDrive')}
+              />
+            )}
+            {isDropboxAvailable() && (
+              <CloudProviderRow
+                icon={RiDropboxLine}
+                title={_('Dropbox')}
+                status={dropboxStatus}
+                badge={premiumBadge}
+                checked={!!settings.dropbox?.enabled}
+                canToggle={canToggleCloudProvider({
+                  isPremium: isCloudSyncPremium,
+                  isConfigured: dropboxConfigured,
+                  isEnabled: !!settings.dropbox?.enabled,
+                })}
+                onToggle={(next) => toggleCloudProvider('dropbox', next)}
+                onOpen={() => openPremiumProvider('dropbox')}
+                toggleLabel={_('Sync with Dropbox')}
               />
             )}
             {(appService?.isIOSApp || appService?.isMacOSApp) && (

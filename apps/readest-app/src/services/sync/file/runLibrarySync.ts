@@ -17,6 +17,7 @@ import { useCustomFontStore } from '@/store/customFontStore';
 import { isWebAppPlatform } from '@/services/environment';
 import { hasValidWebDriveToken } from '@/services/sync/providers/gdrive/auth/webTokenStore';
 import { isICloudSupportedPlatform } from '@/services/sync/providers/icloud/buildICloudProvider';
+import { isDropboxAvailable } from '@/services/sync/providers/dropbox/buildDropboxProvider';
 import {
   getActiveFileSyncBackends,
   settingsKeyForBackend,
@@ -41,11 +42,13 @@ import { downloadFont, syncFonts } from '@/services/sync/file/fonts';
  *
  * iCloud is additionally platform-gated: its `enabled` flag can reach a
  * Windows/Android/web device via a settings backup restore, and only the
- * iOS/macOS Tauri apps can reach a ubiquity container.
+ * iOS/macOS Tauri apps can reach a ubiquity container. Dropbox likewise runs
+ * only in a Tauri app built with a Dropbox App key.
  */
 export const canBackendRun = (kind: FileSyncBackendKind): boolean => {
   if (kind === 'gdrive' && isWebAppPlatform() && !hasValidWebDriveToken()) return false;
   if (kind === 'icloud' && !isICloudSupportedPlatform()) return false;
+  if (kind === 'dropbox' && !isDropboxAvailable()) return false;
   return true;
 };
 

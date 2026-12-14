@@ -35,6 +35,7 @@ import {
   GoogleDriveSettings,
   S3Settings,
   OneDriveSettings,
+  DropboxSettings,
   ICloudSettings,
 } from '@/types/settings';
 import {
@@ -240,6 +241,17 @@ export const DEFAULT_ONEDRIVE_SETTINGS = {
   lastSyncedAt: 0,
 } as OneDriveSettings;
 
+export const DEFAULT_DROPBOX_SETTINGS = {
+  enabled: false,
+  syncProgress: true,
+  syncNotes: true,
+  syncBooks: false,
+  syncFonts: true,
+  strategy: 'silent',
+  deviceId: '',
+  lastSyncedAt: 0,
+} as DropboxSettings;
+
 export const DEFAULT_ICLOUD_SETTINGS = {
   enabled: false,
   syncProgress: true,
@@ -329,6 +341,7 @@ export const DEFAULT_SYSTEM_SETTINGS: Partial<SystemSettings> = {
   googleDrive: DEFAULT_GOOGLE_DRIVE_SETTINGS,
   s3: DEFAULT_S3_SETTINGS,
   onedrive: DEFAULT_ONEDRIVE_SETTINGS,
+  dropbox: DEFAULT_DROPBOX_SETTINGS,
   icloud: DEFAULT_ICLOUD_SETTINGS,
   aiSettings: DEFAULT_AI_SETTINGS,
 

@@ -1,0 +1,25 @@
+{
+  "name": "Readest",
+  "identifier": "com.bilingify.readest.altstore",
+  "subtitle": "Readest builds for AltStore",
+  "description": "Unofficial AltStore builds of Readest, an open-source ebook reader. These builds leave out Sign in with Apple, iCloud Drive sync, CarPlay and universal links, which a free Apple ID cannot sign.",
+  "iconURL": "https://raw.githubusercontent.com/glitchedswift/readest/main/apps/readest-app/src-tauri/icons/128x128@2x.png",
+  "website": "https://github.com/glitchedswift/readest",
+  "tintColor": "#2563EB",
+  "apps": [
+    {
+      "name": "Readest",
+      "bundleIdentifier": "com.bilingify.readest",
+      "developerName": "Readest",
+      "subtitle": "Ebook reader for EPUB, PDF, MOBI and more",
+      "localizedDescription": "Readest is an open-source ebook reader for EPUB, MOBI, AZW3, FB2, CBZ, TXT and PDF, with highlights, notes, dictionary lookup, translation, read aloud and library sync.",
+      "iconURL": "https://raw.githubusercontent.com/glitchedswift/readest/main/apps/readest-app/src-tauri/icons/128x128@2x.png",
+      "tintColor": "#2563EB",
+      "category": "reference",
+      "screenshotURLs": [],
+      "appPermissions": { "entitlements": [], "privacy": {} },
+      "versions": []
+    }
+  ],
+  "news": []
+}

@@ -92,6 +92,17 @@
           <string>readest-onedrive</string>
         </array>
       </dict>
+      <!-- Dropbox OAuth redirect; mirrors the dropbox-oauth filter in
+           AndroidManifest.xml and the deep-link.mobile scheme in
+           tauri.conf.json. -->
+      <dict>
+        <key>CFBundleURLName</key>
+        <string>com.bilingify.readest.dropbox-oauth</string>
+        <key>CFBundleURLSchemes</key>
+        <array>
+          <string>readest-dropbox</string>
+        </array>
+      </dict>
     </array>
     <key>UIApplicationSceneManifest</key>
     <dict>
