@@ -19,8 +19,10 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
-    timeout-minutes: 90
+    # Intel: GitHub often cannot place jobs on its Apple-silicon macOS
+    # runners (capacity). The iOS target is cross-compiled either way.
+    runs-on: macos-15-intel
+    timeout-minutes: 150
     defaults:
       run:
         working-directory: apps/readest-app
@@ -53,7 +55,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
         with:
-          key: macos-ios-altstore-cargo
+          key: macos-intel-ios-altstore-cargo
 
       - name: build unsigned IPA
         run: pnpm tauri ios build --no-sign
